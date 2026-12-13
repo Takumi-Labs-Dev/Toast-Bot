@@ -103,7 +103,7 @@ local network (see [Share on your network](#share-on-your-network-optional)). Ru
 
 Install and start Docker Desktop, then double-click **`start-toast.bat`** (or run
 `.\start-toast.ps1` in PowerShell). It asks for your Application ID, bot token and client
-secret (the token and secret are hidden as you paste), writes `.env`, builds Toast and starts
+secret, writes `.env`, builds Toast and starts
 it. Run it again any time to change settings; press Enter to keep a value. The manual steps
 below do the same thing.
 

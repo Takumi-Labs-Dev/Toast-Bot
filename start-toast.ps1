@@ -33,18 +33,11 @@ function Set-EnvLine([string[]]$Lines, [string]$Key, [string]$Value) {
     return , $out
 }
 
-function Ask([string]$Label, [string]$Current, [bool]$Secret, [string]$Pattern, [string]$Hint) {
+function Ask([string]$Label, [string]$Current, [string]$Pattern, [string]$Hint) {
     while ($true) {
         $suffix = ''
         if ($Current) { $suffix = ' (Enter = keep current)' }
-        if ($Secret) {
-            $secure = Read-Host "$Label$suffix" -AsSecureString
-            $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
-            try { $value = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
-            finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
-        } else {
-            $value = Read-Host "$Label$suffix"
-        }
+        $value = Read-Host "$Label$suffix"
         $value = "$value".Trim().Trim('"', "'").Trim()
         if (-not $value -and $Current) { return $Current }
         if (-not $value) { Write-Host "  This one is required." -ForegroundColor Yellow; continue }
@@ -103,12 +96,12 @@ if ($configure) {
     Write-Host "  Application ID : General Information -> Application ID"
     Write-Host "  Bot token      : Bot -> Reset Token (copy it right away; Discord shows it once)"
     Write-Host "  Client secret  : OAuth2 -> Client Secret -> Reset Secret"
-    Write-Host "Token and secret are hidden while you paste them. That is normal."
+    Write-Host "Paste each value and press Enter (right-click pastes in most terminals)."
     Write-Host ""
 
-    $clientId = Ask 'Application ID' $existing['CLIENT_ID'] $false '^\d{15,25}$' 'That should be only digits (about 18-19 of them). Copy the Application ID from General Information.'
-    $token = Ask 'Bot token' $existing['DISCORD_TOKEN'] $true '^[A-Za-z0-9._-]{30,}$' 'That does not look like a bot token. Use Bot -> Reset Token and paste the whole thing.'
-    $secret = Ask 'OAuth2 client secret' $existing['CLIENT_SECRET'] $true '^[A-Za-z0-9._-]{20,}$' 'That does not look like a client secret. Use OAuth2 -> Reset Secret and paste the whole thing.'
+    $clientId = Ask 'Application ID' $existing['CLIENT_ID'] '^\d{15,25}$' 'That should be only digits (about 18-19 of them). Copy the Application ID from General Information.'
+    $token = Ask 'Bot token' $existing['DISCORD_TOKEN'] '^[A-Za-z0-9._-]{30,}$' 'That does not look like a bot token. Use Bot -> Reset Token and paste the whole thing.'
+    $secret = Ask 'OAuth2 client secret' $existing['CLIENT_SECRET'] '^[A-Za-z0-9._-]{20,}$' 'That does not look like a client secret. Use OAuth2 -> Reset Secret and paste the whole thing.'
 
     $defaultPort = '3000'
     if ($existing['DASHBOARD_PORT']) { $defaultPort = $existing['DASHBOARD_PORT'] }
