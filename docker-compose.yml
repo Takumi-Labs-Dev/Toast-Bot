@@ -1,0 +1,16 @@
+services:
+  toast:
+    build: .
+    env_file: .env
+    environment:
+      PORT: 3000
+      DASHBOARD_URL: http://localhost:${DASHBOARD_PORT:-3000}
+    ports:
+      # Published on this machine's loopback only; never reachable from the network.
+      - "127.0.0.1:${DASHBOARD_PORT:-3000}:3000"
+    volumes:
+      - toast-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  toast-data:

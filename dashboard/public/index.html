@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Toast — Home</title>
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img src="/assets/toast.png" alt="">
+      <h1>Toast</h1>
+      <p>by Takumi Labs</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Navigation</div>
+      <a href="/" class="nav-item active">
+        <span class="nav-icon"><img class="px" src="/assets/home.png" alt="" width="24" height="24"></span> Overview
+      </a>
+      <a href="/cases" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/book.png" alt="" width="24" height="24"></span> Case Log
+      </a>
+      <a href="/warnings" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/warn.png" alt="" width="24" height="24"></span> Warnings
+      </a>
+      <a href="/logs" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/scroll.png" alt="" width="24" height="24"></span> Server Logs
+      </a>
+      <a href="/stats" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/chart.png" alt="" width="24" height="24"></span> Statistics
+      </a>
+      <a href="/automod" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/shield.png" alt="" width="24" height="24"></span> Auto Moderation
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-status">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="status-text" id="statusText">Waking up...</span>
+      </div>
+      <a href="/logout" class="btn-logout">Log out</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title"><span>Overview</span> — Dashboard</div>
+      <div class="topbar-meta" id="lastUpdated">--</div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- SERVER INFO CARD -->
+      <div class="card server-info-card">
+        <div class="server-info-header">
+          <div class="server-icon" id="serverIconEl"><img src="/assets/toast.png" alt=""></div>
+          <div class="server-details">
+            <div class="server-name" id="serverName">Loading...</div>
+            <div class="server-meta" id="serverMeta">—</div>
+          </div>
+          <div class="server-status">
+            <div class="status-indicator online"></div>
+            <span>Online</span>
+          </div>
+        </div>
+        <div class="server-stats">
+          <div class="server-stat">
+            <div class="stat-icon-small"><img class="px" src="/assets/people.png" alt="" width="36" height="36"></div>
+            <div class="stat-info">
+              <div class="stat-value-small" id="memberCount">—</div>
+              <div class="stat-label-small">Members</div>
+            </div>
+          </div>
+          <div class="server-stat">
+            <div class="stat-icon-small"><img class="px" src="/assets/book.png" alt="" width="36" height="36"></div>
+            <div class="stat-info">
+              <div class="stat-value-small" id="totalCases">—</div>
+              <div class="stat-label-small">Total Cases</div>
+            </div>
+          </div>
+          <div class="server-stat">
+            <div class="stat-icon-small"><img class="px" src="/assets/shield.png" alt="" width="36" height="36"></div>
+            <div class="stat-info">
+              <div class="stat-value-small" id="automodStatus">—</div>
+              <div class="stat-label-small">AutoMod</div>
+            </div>
+          </div>
+          <div class="server-stat">
+            <div class="stat-icon-small"><img class="px" src="/assets/clock.png" alt="" width="36" height="36"></div>
+            <div class="stat-info">
+              <div class="stat-value-small" id="uptime">—</div>
+              <div class="stat-label-small">Uptime</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTION TOTALS -->
+      <div class="section-header">
+        <h2>Action Totals</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Bans</div>
+          <div class="stat-value ban" id="countBan">—</div>
+          <div class="stat-icon"><img class="px" src="/assets/hammer.png" alt="" width="40" height="40"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Kicks</div>
+          <div class="stat-value kick" id="countKick">—</div>
+          <div class="stat-icon"><img class="px" src="/assets/boot.png" alt="" width="40" height="40"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Mutes</div>
+          <div class="stat-value mute" id="countMute">—</div>
+          <div class="stat-icon"><img class="px" src="/assets/sleep.png" alt="" width="40" height="40"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Warns</div>
+          <div class="stat-value warn" id="countWarn">—</div>
+          <div class="stat-icon"><img class="px" src="/assets/warn.png" alt="" width="40" height="40"></div>
+        </div>
+      </div>
+
+      <!-- QUICK NAV -->
+      <div class="section-header">
+        <h2>Quick Access</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="quick-actions-grid">
+        <a href="/cases" class="quick-action-card">
+          <div class="quick-action-icon"><img class="px" src="/assets/book.png" alt="" width="40" height="40"></div>
+          <div>
+            <div class="quick-action-label">Case Log</div>
+            <div class="quick-action-sub">All moderation actions</div>
+          </div>
+        </a>
+        <a href="/warnings" class="quick-action-card">
+          <div class="quick-action-icon"><img class="px" src="/assets/warn.png" alt="" width="40" height="40"></div>
+          <div>
+            <div class="quick-action-label">Warnings</div>
+            <div class="quick-action-sub">Look up user records</div>
+          </div>
+        </a>
+        <a href="/automod" class="quick-action-card">
+          <div class="quick-action-icon"><img class="px" src="/assets/shield.png" alt="" width="40" height="40"></div>
+          <div>
+            <div class="quick-action-label">Auto Moderation</div>
+            <div class="quick-action-sub">Configure filters</div>
+          </div>
+        </a>
+        <a href="/logs" class="quick-action-card">
+          <div class="quick-action-icon"><img class="px" src="/assets/scroll.png" alt="" width="40" height="40"></div>
+          <div>
+            <div class="quick-action-label">Server Logs</div>
+            <div class="quick-action-sub">Event feed</div>
+          </div>
+        </a>
+        <a href="/stats" class="quick-action-card">
+          <div class="quick-action-icon"><img class="px" src="/assets/chart.png" alt="" width="40" height="40"></div>
+          <div>
+            <div class="quick-action-label">Statistics</div>
+            <div class="quick-action-sub">Analytics & charts</div>
+          </div>
+        </a>
+        <div class="quick-action-card" style="cursor:default;" id="todayCard">
+          <div class="quick-action-icon"><img class="px" src="/assets/calendar.png" alt="" width="40" height="40"></div>
+          <div>
+            <div class="quick-action-label">Today</div>
+            <div class="quick-action-sub" id="todayActions">Loading actions...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHART + FEED ROW -->
+      <div class="section-header">
+        <h2>Activity</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="activity-grid">
+
+        <!-- TIMELINE CHART -->
+        <div class="card">
+          <div class="card-title">Moderation Activity — Timeline</div>
+          <div class="chart-wrap">
+            <canvas id="timelineChart"></canvas>
+          </div>
+        </div>
+
+        <!-- RECENT FEED -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-title">Recent Actions</div>
+          <div id="recentFeed">
+            <div class="empty-state"><p>Loading...</p></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="/common.js"></script>
+<script>
+  let timelineChart = null;
+  let botStartTime  = Date.now();
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short' })
+      + ' ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+  }
+
+  function formatUptime(ms) {
+    const s = Math.floor(ms / 1000), m = Math.floor(s / 60),
+          h = Math.floor(m / 60), d = Math.floor(h / 24);
+    if (d > 0) return `${d}d ${h % 24}h`;
+    if (h > 0) return `${h}h ${m % 60}m`;
+    if (m > 0) return `${m}m ${s % 60}s`;
+    return `${s}s`;
+  }
+
+  function badgeClass(type) {
+    return { ban:'ban', kick:'kick', mute:'mute', warn:'warn',
+             unmute:'log', clearwarnings:'log' }[type] || 'log';
+  }
+
+  function renderFeed(items) {
+    const feed = document.getElementById('recentFeed');
+    if (!items || items.length === 0) {
+      feed.innerHTML = '<div class="empty-state"><p>No actions yet</p></div>';
+      return;
+    }
+    feed.innerHTML = items.map(c => `
+      <div class="feed-item">
+        <div class="feed-dot ${badgeClass(c.type)}"></div>
+        <div class="feed-content">
+          <div class="feed-main">
+            <strong>${esc(c.username)}</strong> &mdash;
+            <span class="badge badge-${badgeClass(c.type)}">${esc(c.type)}</span>
+          </div>
+          <div class="feed-time">${formatTime(c.timestamp)} &middot; by ${esc(c.moderatorName)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderChart(timeline) {
+    const ctx    = document.getElementById('timelineChart').getContext('2d');
+    const labels = timeline.map(t => t.date);
+    const data   = timeline.map(t => t.count);
+    if (timelineChart) timelineChart.destroy();
+    timelineChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Actions',
+          data,
+          borderColor: '#c9803f',
+          backgroundColor: 'rgba(201,128,63,0.2)',
+          borderWidth: 2,
+          pointBackgroundColor: '#5a3825',
+          pointBorderColor: '#5a3825',
+          pointRadius: 4,
+          pointStyle: 'rect',
+          pointHoverRadius: 6,
+          fill: true,
+          stepped: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            ticks: { color: '#8a6a55', font: { family: 'Jersey 10', size: 13 } },
+            grid:  { color: 'rgba(90,56,37,0.15)' }
+          },
+          y: {
+            ticks: { color: '#8a6a55', font: { family: 'Jersey 10', size: 13 }, stepSize: 1 },
+            grid:  { color: 'rgba(90,56,37,0.15)' },
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+
+  async function loadServerInfo(data) {
+    const total = Object.values(data.counts).reduce((sum, n) => sum + n, 0);
+    document.getElementById('totalCases').textContent = total;
+
+    const today = new Date().toISOString().slice(0,10);
+    const todayEntry = (data.timeline || []).find(t => t.date === today);
+    document.getElementById('todayActions').textContent =
+      (todayEntry ? todayEntry.count : 0) + ' action(s) today';
+
+    const gd = await (await api('')).json();
+    document.getElementById('serverName').textContent = gd.name;
+    document.getElementById('serverMeta').textContent = `ID: ${gd.id}`;
+    document.getElementById('memberCount').textContent = gd.memberCount;
+    botStartTime = Date.now() - gd.uptime;
+    if (gd.icon) {
+      const el = document.getElementById('serverIconEl');
+      el.style.backgroundImage = `url("${gd.icon}")`;
+      el.style.backgroundSize  = 'cover';
+      el.textContent = '';
+    }
+
+    const ad = await (await api('/automod')).json();
+    const el = document.getElementById('automodStatus');
+    el.textContent = ad.enabled ? 'Enabled' : 'Disabled';
+    el.style.color = ad.enabled ? 'var(--online)' : 'var(--text-muted)';
+
+    document.getElementById('uptime').textContent = formatUptime(Date.now() - botStartTime);
+  }
+
+  async function loadData() {
+    try {
+      const res  = await api('/overview');
+      const data = await res.json();
+
+      document.getElementById('countBan').textContent  = data.counts.ban  || 0;
+      document.getElementById('countKick').textContent = data.counts.kick || 0;
+      document.getElementById('countMute').textContent = data.counts.mute || 0;
+      document.getElementById('countWarn').textContent = data.counts.warn || 0;
+
+      renderFeed(data.recent);
+      renderChart(data.timeline);
+      await loadServerInfo(data);
+
+      document.getElementById('statusDot').classList.remove('offline');
+      document.getElementById('statusText').textContent = 'Toast is awake';
+      document.getElementById('lastUpdated').textContent =
+        'Updated ' + new Date().toLocaleTimeString('en-GB');
+
+    } catch (err) {
+      document.getElementById('statusDot').classList.add('offline');
+      document.getElementById('statusText').textContent = 'Toast is confused';
+    }
+  }
+
+  loadData();
+  setInterval(loadData, 30000);
+  setInterval(() => {
+    document.getElementById('uptime').textContent = formatUptime(Date.now() - botStartTime);
+  }, 1000);
+</script>
+</body>
+</html>

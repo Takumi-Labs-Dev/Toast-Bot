@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Toast — Your Servers</title>
+  <link rel="icon" href="/assets/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="login-page">
+  <div class="login-box">
+    <div class="login-logo">
+      <img class="mascot" src="/assets/toast.png" alt="">
+      <h1>Your Servers</h1>
+      <p id="who">Loading...</p>
+    </div>
+    <div class="server-list" id="list"></div>
+    <a class="login-btn" id="invite">Add Toast to a Server</a>
+    <div class="login-footer"><a href="/logout">Log out</a></div>
+  </div>
+  <script>
+    (async () => {
+      const res = await fetch('/api/me');
+      if (res.status === 401) return location.replace('/login.html');
+      const { user, servers, inviteUrl } = await res.json();
+      document.getElementById('who').textContent = `Signed in as ${user.username}`;
+      document.getElementById('invite').href = inviteUrl;
+
+      const list = document.getElementById('list');
+      for (const s of servers) {
+        const a = document.createElement('a');
+        a.className = 'nav-item';
+        a.href = `/?guild=${s.id}`;
+        a.textContent = `${s.name} · ${s.memberCount} members`;
+        list.append(a);
+      }
+      if (!servers.length) {
+        list.textContent = 'No servers yet. Invite the bot to a server where you have Manage Server, then reload. If you got that permission just now, log out and back in.';
+      }
+    })();
+  </script>
+</body>
+</html>

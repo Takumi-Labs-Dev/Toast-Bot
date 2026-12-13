@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Toast — Warnings</title>
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img src="/assets/toast.png" alt="">
+      <h1>Toast</h1>
+      <p>by Takumi Labs</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Navigation</div>
+      <a href="/" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/home.png" alt="" width="24" height="24"></span> Overview
+      </a>
+      <a href="/cases" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/book.png" alt="" width="24" height="24"></span> Case Log
+      </a>
+      <a href="/warnings" class="nav-item active">
+        <span class="nav-icon"><img class="px" src="/assets/warn.png" alt="" width="24" height="24"></span> Warnings
+      </a>
+      <a href="/logs" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/scroll.png" alt="" width="24" height="24"></span> Server Logs
+      </a>
+      <a href="/stats" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/chart.png" alt="" width="24" height="24"></span> Statistics
+      </a>
+      <a href="/automod" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/shield.png" alt="" width="24" height="24"></span> Auto Moderation
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-status">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="status-text" id="statusText">Waking up...</span>
+      </div>
+      <a href="/logout" class="btn-logout">Log out</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title"><span>Warnings</span> — User Warning Lookup</div>
+      <div class="topbar-meta" id="topMeta">—</div>
+    </div>
+
+    <div class="page-body">
+
+      <div class="section-header">
+        <h2>Warning Lookup</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="card-title">Search User</div>
+        <div class="search-row">
+          <input
+            type="text"
+            class="search-input"
+            id="userSearch"
+            placeholder="Enter username..."
+          />
+          <button class="page-btn" id="searchBtn">
+            Search
+          </button>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div id="resultArea"></div>
+
+    </div>
+  </div>
+</div>
+
+<script src="/common.js"></script>
+<script>
+  function formatDate(ts) {
+    const d = new Date(ts);
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+      + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderNotFound(query) {
+    return `
+      <div class="card">
+        <div class="empty-state">
+          <p>No warnings found for "${esc(query)}"</p>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderResults(data) {
+    if (!data.found) {
+      return renderNotFound(document.getElementById('userSearch').value);
+    }
+
+    const warningRows = data.warnings.length === 0
+      ? `<tr><td colspan="4">
+           <div class="empty-state"><p>All warnings have been cleared</p></div>
+         </td></tr>`
+      : data.warnings.map(w => `
+          <tr>
+            <td class="td-mono">#${w.warningId}</td>
+            <td class="td-reason" title="${esc(w.reason)}">${esc(w.reason)}</td>
+            <td class="td-mono">${esc(w.moderatorName)}</td>
+            <td class="td-mono">${formatDate(w.timestamp)}</td>
+          </tr>
+        `).join('');
+
+    return `
+      <div class="user-card">
+        <div class="user-avatar"><img class="px" src="/assets/people.png" alt="" width="48" height="48"></div>
+        <div class="user-info">
+          <h3>${esc(data.username)}</h3>
+          <p>Warning record</p>
+        </div>
+        <div class="user-warn-count">${data.total}</div>
+      </div>
+
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Reason</th>
+                <th>Moderator</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>${warningRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  async function doSearch() {
+    const query = document.getElementById('userSearch').value.trim();
+    if (!query) return;
+
+    const resultArea = document.getElementById('resultArea');
+    resultArea.innerHTML = '<div class="card"><div class="empty-state"><p>Searching...</p></div></div>';
+
+    try {
+      const res  = await api('/warnings?user=' + encodeURIComponent(query));
+      const data = await res.json();
+
+      document.getElementById('statusDot').classList.remove('offline');
+      document.getElementById('statusText').textContent = 'Toast is awake';
+      document.getElementById('topMeta').textContent =
+        data.found ? data.total + ' warning(s) found' : 'No results';
+
+      resultArea.innerHTML = renderResults(data);
+
+    } catch (err) {
+      document.getElementById('statusDot').classList.add('offline');
+      document.getElementById('statusText').textContent = 'Toast is confused';
+      resultArea.innerHTML = '<div class="card"><div class="empty-state"><p>Failed to fetch data</p></div></div>';
+    }
+  }
+
+  document.getElementById('searchBtn').addEventListener('click', doSearch);
+
+  document.getElementById('userSearch').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doSearch();
+  });
+</script>
+</body>
+</html>

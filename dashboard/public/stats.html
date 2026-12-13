@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Toast — Statistics</title>
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img src="/assets/toast.png" alt="">
+      <h1>Toast</h1>
+      <p>by Takumi Labs</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Navigation</div>
+      <a href="/" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/home.png" alt="" width="24" height="24"></span> Overview
+      </a>
+      <a href="/cases" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/book.png" alt="" width="24" height="24"></span> Case Log
+      </a>
+      <a href="/warnings" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/warn.png" alt="" width="24" height="24"></span> Warnings
+      </a>
+      <a href="/logs" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/scroll.png" alt="" width="24" height="24"></span> Server Logs
+      </a>
+      <a href="/stats" class="nav-item active">
+        <span class="nav-icon"><img class="px" src="/assets/chart.png" alt="" width="24" height="24"></span> Statistics
+      </a>
+      <a href="/automod" class="nav-item">
+        <span class="nav-icon"><img class="px" src="/assets/shield.png" alt="" width="24" height="24"></span> Auto Moderation
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-status">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="status-text" id="statusText">Waking up...</span>
+      </div>
+      <a href="/logout" class="btn-logout">Log out</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title"><span>Statistics</span> — Analytics Overview</div>
+      <div class="topbar-meta" id="lastUpdated">—</div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- SUMMARY TOTALS -->
+      <div class="section-header">
+        <h2>Summary Totals</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">This Week</div>
+          <div class="stat-value" id="sumWeek">—</div>
+          <div class="stat-icon"><img class="px" src="/assets/calendar.png" alt="" width="40" height="40"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">This Month</div>
+          <div class="stat-value" id="sumMonth">—</div>
+          <div class="stat-icon"><img class="px" src="/assets/clock.png" alt="" width="40" height="40"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">All Time</div>
+          <div class="stat-value" id="sumAll">—</div>
+          <div class="stat-icon"><img class="px" src="/assets/heart.png" alt="" width="40" height="40"></div>
+        </div>
+      </div>
+
+      <!-- TOP ROW CHARTS -->
+      <div class="section-header">
+        <h2>Action Breakdown</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="chart-grid">
+
+        <!-- PIE CHART -->
+        <div class="chart-card">
+          <div class="chart-title">Actions by Type</div>
+          <div class="chart-wrap">
+            <canvas id="pieChart"></canvas>
+          </div>
+        </div>
+
+        <!-- LINE CHART -->
+        <div class="chart-card">
+          <div class="chart-title">Actions Over Time — Last 30 Days</div>
+          <div class="chart-wrap">
+            <canvas id="lineChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- BOTTOM ROW CHARTS -->
+      <div class="section-header" style="margin-top: 8px;">
+        <h2>Leaderboards</h2>
+        <div class="section-divider"></div>
+      </div>
+      <div class="chart-grid">
+
+        <!-- MOST WARNED -->
+        <div class="chart-card">
+          <div class="chart-title">Most Warned Users</div>
+          <div class="chart-wrap">
+            <canvas id="warnedChart"></canvas>
+          </div>
+        </div>
+
+        <!-- TOP MODS -->
+        <div class="chart-card">
+          <div class="chart-title">Most Active Moderators</div>
+          <div class="chart-wrap">
+            <canvas id="modsChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="/common.js"></script>
+<script>
+  let charts = {};
+
+  const CHART_DEFAULTS = {
+    responsive:          true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: {
+          color:  '#46291a',
+          font:   { family: 'Jersey 10', size: 15 },
+          boxWidth: 12,
+        }
+      }
+    }
+  };
+
+  const AXIS_STYLE = {
+    ticks: { color: '#8a6a55', font: { family: 'Jersey 10', size: 13 } },
+    grid:  { color: 'rgba(90,56,37,0.15)' }
+  };
+
+  function destroyChart(id) {
+    if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+  }
+
+  function buildPie(typeCounts) {
+    destroyChart('pie');
+    const labels = ['Ban', 'Kick', 'Mute', 'Warn', 'Unmute', 'Clear Warnings'];
+    const data   = [
+      typeCounts.ban, typeCounts.kick, typeCounts.mute,
+      typeCounts.warn, typeCounts.unmute, typeCounts.clearwarnings
+    ];
+    const colors = ['#b94a48','#c9803f','#8e74ad','#e8ac35','#4d7299','#5d7f45'];
+
+    charts['pie'] = new Chart(
+      document.getElementById('pieChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderColor:     '#5a3825',
+            borderWidth:     2,
+            hoverBackgroundColor: colors.map(c => c + 'cc'),
+          }]
+        },
+        options: {
+          ...CHART_DEFAULTS,
+          cutout: '65%',
+          plugins: {
+            ...CHART_DEFAULTS.plugins,
+            legend: {
+              ...CHART_DEFAULTS.plugins.legend,
+              position: 'right'
+            }
+          }
+        }
+      }
+    );
+  }
+
+  function buildLine(timeline) {
+    destroyChart('line');
+    const labels = timeline.map(t => t.date.slice(5)); // MM-DD only
+    const data   = timeline.map(t => t.count);
+
+    charts['line'] = new Chart(
+      document.getElementById('lineChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label:              'Actions',
+            data,
+            borderColor:        '#c9803f',
+            backgroundColor:    'rgba(201,128,63,0.2)',
+            borderWidth:        2,
+            pointBackgroundColor: '#c9803f',
+            pointRadius:        3,
+            pointHoverRadius:   5,
+            fill:               true,
+            stepped:            true
+          }]
+        },
+        options: {
+          ...CHART_DEFAULTS,
+          plugins: { legend: { display: false } },
+          scales: { x: AXIS_STYLE, y: { ...AXIS_STYLE, beginAtZero: true } }
+        }
+      }
+    );
+  }
+
+  function buildBarWarned(mostWarned) {
+    destroyChart('warned');
+    if (mostWarned.length === 0) return;
+
+    charts['warned'] = new Chart(
+      document.getElementById('warnedChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels:   mostWarned.map(u => u.username),
+          datasets: [{
+            label:           'Warnings',
+            data:            mostWarned.map(u => u.count),
+            backgroundColor: '#ffd75e',
+            borderColor:     '#5a3825',
+            borderWidth:     1,
+            borderRadius:    0,
+          }]
+        },
+        options: {
+          ...CHART_DEFAULTS,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ...AXIS_STYLE, ticks: { ...AXIS_STYLE.ticks, maxRotation: 30 } },
+            y: { ...AXIS_STYLE, beginAtZero: true, ticks: { ...AXIS_STYLE.ticks, stepSize: 1 } }
+          }
+        }
+      }
+    );
+  }
+
+  function buildBarMods(topMods) {
+    destroyChart('mods');
+    if (topMods.length === 0) return;
+
+    charts['mods'] = new Chart(
+      document.getElementById('modsChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels:   topMods.map(m => m.name),
+          datasets: [{
+            label:           'Actions',
+            data:            topMods.map(m => m.count),
+            backgroundColor: '#f2b08b',
+            borderColor:     '#5a3825',
+            borderWidth:     2,
+            borderRadius:    0,
+          }]
+        },
+        options: {
+          ...CHART_DEFAULTS,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ...AXIS_STYLE, ticks: { ...AXIS_STYLE.ticks, maxRotation: 30 } },
+            y: { ...AXIS_STYLE, beginAtZero: true, ticks: { ...AXIS_STYLE.ticks, stepSize: 1 } }
+          }
+        }
+      }
+    );
+  }
+
+  async function loadData() {
+    try {
+      const res  = await api('/stats');
+      const data = await res.json();
+
+      document.getElementById('sumWeek').textContent  = data.summary.thisWeek;
+      document.getElementById('sumMonth').textContent = data.summary.thisMonth;
+      document.getElementById('sumAll').textContent   = data.summary.allTime;
+
+      buildPie(data.typeCounts);
+      buildLine(data.timeline);
+      buildBarWarned(data.mostWarned);
+      buildBarMods(data.topMods);
+
+      document.getElementById('statusDot').classList.remove('offline');
+      document.getElementById('statusText').textContent = 'Toast is awake';
+      document.getElementById('lastUpdated').textContent =
+        'Updated ' + new Date().toLocaleTimeString('en-GB');
+
+    } catch (err) {
+      document.getElementById('statusDot').classList.add('offline');
+      document.getElementById('statusText').textContent = 'Toast is confused';
+    }
+  }
+
+  loadData();
+  setInterval(loadData, 30000);
+</script>
+</body>
+</html>

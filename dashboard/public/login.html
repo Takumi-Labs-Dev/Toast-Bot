@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Toast — Welcome</title>
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-page">
+
+
+  <div class="login-box">
+    <img class="mascot" src="/assets/toast.png" alt="Toast, a smiling slice of bread">
+    <div class="login-logo">
+      <h1>Toast</h1>
+      <p>Come on in. The kettle's on.</p>
+    </div>
+
+    <div class="error-msg" id="errorMsg">
+      ⚠ Discord login failed. Please try again.
+    </div>
+
+    <a href="/auth/login" class="login-btn">Log in with Discord</a>
+
+    <div class="login-footer">Keeping your server cozy · Takumi Labs</div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('error') === '1') {
+      document.getElementById('errorMsg').classList.add('visible');
+    }
+  </script>
+
+</body>
+</html>
