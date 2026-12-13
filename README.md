@@ -91,12 +91,21 @@ Shown with made-up sample data.
 
 ---
 
-## ✦ Run with Docker (localhost only)
+## ✦ Run with Docker
 
-Toast runs **only in Docker**, and the dashboard is reachable **only from the machine
+Toast runs **only in Docker**. By default the dashboard is reachable **only from the machine
 running it**, at http://localhost:3000. The container's port is published on `127.0.0.1`,
-so nothing on your network or the internet can reach it. Running `node index.js` directly
-is blocked on purpose.
+so nothing on your network or the internet can reach it. You can opt in to sharing it on your
+local network (see [Share on your network](#share-on-your-network-optional)). Running
+`node index.js` directly is blocked on purpose.
+
+### Windows quick start
+
+Install and start Docker Desktop, then double-click **`start-toast.bat`** (or run
+`.\start-toast.ps1` in PowerShell). It asks for your Application ID, bot token and client
+secret (the token and secret are hidden as you paste), writes `.env`, builds Toast and starts
+it. Run it again any time to change settings; press Enter to keep a value. The manual steps
+below do the same thing.
 
 ### Requirements
 
@@ -139,13 +148,33 @@ In each server, drag the **Toast role above** the roles it needs to moderate, th
 ### Changing the port
 
 Set `DASHBOARD_PORT=8080` in `.env`, add `http://localhost:8080/auth/callback` to the Discord
-OAuth2 redirects, then run `docker compose up -d --build`. It stays bound to `127.0.0.1`.
+OAuth2 redirects, then run `docker compose up -d --build`. It stays bound to `127.0.0.1`
+unless you turn on network sharing below.
+
+### Share on your network (optional)
+
+To let another device on your Wi-Fi/LAN open the dashboard, add these to `.env` (use your
+PC's address from `ipconfig`; `start-toast.ps1` can do all of this for you):
+
+```
+DASHBOARD_BIND=0.0.0.0
+DASHBOARD_URL=http://192.168.1.24:3000
+```
+
+Then add `http://192.168.1.24:3000/auth/callback` to the Discord OAuth2 redirects, allow the
+port through your firewall, and run `docker compose up -d --build`. `DASHBOARD_URL` must be
+the exact address people type in the browser, because the dashboard refuses requests from any
+other address. The dashboard uses plain HTTP, so only do this on a network you trust, and
+remove the two lines again when you are done.
 
 ### Troubleshooting
 
 * **`Missing DISCORD_TOKEN...`** — `.env` is missing or incomplete.
 * **Login redirect error** — the redirect in the Developer Portal must exactly match
-  `http://localhost:<port>/auth/callback`.
+  `<DASHBOARD_URL>/auth/callback` (by default `http://localhost:<port>/auth/callback`).
+* **`Open the dashboard at ...`** — you opened it at a different address than `DASHBOARD_URL`.
+* **Other devices can't connect** — check `docker compose ps` shows `0.0.0.0:<port>`, that the
+  firewall allows the port, and that your network profile is Private.
 * **Port already in use** — change `DASHBOARD_PORT`.
 * **`Toast only runs in Docker`** — start it with `docker compose up -d --build`, not `node`.
 

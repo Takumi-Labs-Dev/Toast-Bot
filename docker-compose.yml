@@ -4,10 +4,12 @@ services:
     env_file: .env
     environment:
       PORT: 3000
-      DASHBOARD_URL: http://localhost:${DASHBOARD_PORT:-3000}
+      DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:${DASHBOARD_PORT:-3000}}
     ports:
-      # Published on this machine's loopback only; never reachable from the network.
-      - "127.0.0.1:${DASHBOARD_PORT:-3000}:3000"
+      # Default is loopback only, so nothing on the network can reach the dashboard.
+      # To share it on your LAN, set DASHBOARD_BIND=0.0.0.0 and DASHBOARD_URL in .env
+      # (start-toast.ps1 does this for you).
+      - "${DASHBOARD_BIND:-127.0.0.1}:${DASHBOARD_PORT:-3000}:3000"
     volumes:
       - toast-data:/app/data
     restart: unless-stopped
