@@ -1,6 +1,12 @@
 services:
   toast:
     build: .
+    image: my-toast-bot
+    container_name: Toast
+    # Use public DNS servers: fixes "getaddrinfo EAI_AGAIN discord.com".
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
     env_file: .env
     environment:
       PORT: 3000
